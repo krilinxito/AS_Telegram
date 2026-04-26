@@ -1,0 +1,72 @@
+\babel@toc {english}{}\relax 
+\contentsline {section}{\numberline {1}Introducción}{4}{section.1}%
+\contentsline {section}{\numberline {2}Antecedentes}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Análisis de sentimiento en redes sociales}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Lexicón NRC de emociones}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}TF-IDF y representación vectorial de documentos}{5}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Latent Dirichlet Allocation (LDA)}{5}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Cadenas de Markov en modelos de lenguaje}{5}{subsection.2.5}%
+\contentsline {section}{\numberline {3}Descripción del corpus}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Origen y período}{6}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Estadísticas del pipeline}{6}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Distribución de tipos de mensaje}{6}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Recolección de datos (\texttt {fetch.py})}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}API de Telegram con Telethon}{7}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Lógica de extracción}{7}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Clasificación de tipos de mensaje}{8}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Reacciones}{8}{subsection.4.4}%
+\contentsline {section}{\numberline {5}Filtrado (\texttt {filter.py})}{8}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Criterios de exclusión}{8}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Mensajes cortos}{9}{subsection.5.2}%
+\contentsline {section}{\numberline {6}Preprocesamiento (\texttt {preprocess.py})}{9}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Pipeline por mensaje}{9}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Contextualización de mensajes cortos}{9}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Lematización con spaCy}{10}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Etiquetado de negaciones}{10}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Estadísticas del corpus preprocesado}{11}{subsection.6.5}%
+\contentsline {section}{\numberline {7}Lexicón de sentimiento (\texttt {data/lexicon.json})}{11}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Construcción y estructura}{11}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Inversión por negación (NEG\_EMOTION\_MAP)}{12}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Distribución del lexicón}{12}{subsection.7.3}%
+\contentsline {section}{\numberline {8}Análisis de sentimiento (\texttt {sentiment.py})}{12}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Método 1: Suma léxica (\texttt {sentiment\_score})}{13}{subsection.8.1}%
+\contentsline {subsubsection}{\numberline {8.1.1}Algoritmo}{13}{subsubsection.8.1.1}%
+\contentsline {subsubsection}{\numberline {8.1.2}Fórmula}{13}{subsubsection.8.1.2}%
+\contentsline {subsection}{\numberline {8.2}Método 2: Similitud coseno TF-IDF (\texttt {cosine\_score})}{13}{subsection.8.2}%
+\contentsline {subsubsection}{\numberline {8.2.1}Motivación}{14}{subsubsection.8.2.1}%
+\contentsline {subsubsection}{\numberline {8.2.2}Vector de dirección del lexicón}{14}{subsubsection.8.2.2}%
+\contentsline {subsubsection}{\numberline {8.2.3}Similitud coseno}{14}{subsubsection.8.2.3}%
+\contentsline {subsection}{\numberline {8.3}Método 3: Señales emoji y reacciones}{15}{subsection.8.3}%
+\contentsline {subsubsection}{\numberline {8.3.1}Emojis en el texto}{15}{subsubsection.8.3.1}%
+\contentsline {subsubsection}{\numberline {8.3.2}Reacciones del grupo}{15}{subsubsection.8.3.2}%
+\contentsline {subsection}{\numberline {8.4}Score combinado}{15}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Resultados}{16}{subsection.8.5}%
+\contentsline {subsection}{\numberline {8.6}Emociones NRC}{17}{subsection.8.6}%
+\contentsline {section}{\numberline {9}Modelado de tópicos (\texttt {topics.py})}{17}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Preprocesamiento TF-IDF para tópicos}{17}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}LDA — Latent Dirichlet Allocation}{17}{subsection.9.2}%
+\contentsline {subsubsection}{\numberline {9.2.1}Modelo generativo}{17}{subsubsection.9.2.1}%
+\contentsline {subsubsection}{\numberline {9.2.2}Parámetros}{18}{subsubsection.9.2.2}%
+\contentsline {subsubsection}{\numberline {9.2.3}Resultados LDA}{18}{subsubsection.9.2.3}%
+\contentsline {subsection}{\numberline {9.3}K-Means}{19}{subsection.9.3}%
+\contentsline {subsubsection}{\numberline {9.3.1}Motivación}{19}{subsubsection.9.3.1}%
+\contentsline {subsubsection}{\numberline {9.3.2}Algoritmo}{19}{subsubsection.9.3.2}%
+\contentsline {subsection}{\numberline {9.4}Comparación LDA vs.\ K-Means}{19}{subsection.9.4}%
+\contentsline {section}{\numberline {10}Cadenas de Markov (\texttt {markov.py})}{20}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Definición del modelo}{20}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Construcción de la matriz de transición}{20}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Distribución estacionaria}{21}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}Tiempo medio de permanencia}{21}{subsection.10.4}%
+\contentsline {subsection}{\numberline {10.5}Tiempo medio de primera pasada (MFPT)}{21}{subsection.10.5}%
+\contentsline {section}{\numberline {11}Dashboard interactivo (\texttt {dashboard/app.py})}{22}{section.11}%
+\contentsline {section}{\numberline {12}Comparación con Gemini (\texttt {page\_gemini})}{22}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Motivación}{22}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}Configuración de la llamada a la API}{23}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}Muestra balanceada y retry con backoff}{23}{subsection.12.3}%
+\contentsline {subsection}{\numberline {12.4}Resultados}{23}{subsection.12.4}%
+\contentsline {section}{\numberline {13}Resultados y discusión}{24}{section.13}%
+\contentsline {subsection}{\numberline {13.1}Hallazgos principales}{24}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}Limitaciones}{25}{subsection.13.2}%
+\contentsline {section}{\numberline {14}Conclusiones}{25}{section.14}%
+\contentsline {section}{\numberline {A}Lexicón de sentimiento completo}{27}{appendix.A}%
+\contentsline {section}{\numberline {B}Parámetros del sistema}{29}{appendix.B}%

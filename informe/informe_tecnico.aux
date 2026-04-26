@@ -1,0 +1,184 @@
+\relax 
+\providecommand\babel@aux[2]{}
+\@nameuse{bbl@beforestart}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\babel@aux{english}{}
+\citation{liu2012sentiment}
+\citation{rosenthal2019}
+\citation{mohammad2013crowdsourcing}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introducción}{4}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Antecedentes}{4}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Análisis de sentimiento en redes sociales}{4}{subsection.2.1}\protected@file@percent }
+\citation{salton1988term}
+\citation{blei2003latent}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Lexicón NRC de emociones}{5}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}TF-IDF y representación vectorial de documentos}{5}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Latent Dirichlet Allocation (LDA)}{5}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Cadenas de Markov en modelos de lenguaje}{5}{subsection.2.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Descripción del corpus}{5}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Origen y período}{6}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Estadísticas del pipeline}{6}{subsection.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Mensajes por etapa del pipeline. De 2\,816 mensajes crudos se retienen 2\,360 tras el filtrado (83,8\,\%).\relax }}{6}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:pipeline_funnel}{{1}{6}{Mensajes por etapa del pipeline. De 2\,816 mensajes crudos se retienen 2\,360 tras el filtrado (83,8\,\%).\relax }{figure.caption.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Estadísticas del corpus por etapa.\relax }}{6}{table.caption.2}\protected@file@percent }
+\newlabel{tab:corpus}{{1}{6}{Estadísticas del corpus por etapa.\relax }{table.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Distribución de tipos de mensaje}{6}{subsection.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Distribución de tipos de mensaje en el corpus crudo (N=2\,816).\relax }}{7}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:raw_types}{{2}{7}{Distribución de tipos de mensaje en el corpus crudo (N=2\,816).\relax }{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Recolección de datos (\texttt  {fetch.py})}{7}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}API de Telegram con Telethon}{7}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Lógica de extracción}{7}{subsection.4.2}\protected@file@percent }
+\newlabel{lst:fetch}{{1}{7}{Núcleo de la extracción en fetch.py}{lstlisting.1}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}{\ignorespaces Núcleo de la extracción en fetch.py}}{7}{lstlisting.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Clasificación de tipos de mensaje}{8}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Reacciones}{8}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Filtrado (\texttt  {filter.py})}{8}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Criterios de exclusión}{8}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Criterios de filtrado y justificación.\relax }}{8}{table.caption.4}\protected@file@percent }
+\newlabel{tab:filter}{{2}{8}{Criterios de filtrado y justificación.\relax }{table.caption.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Mensajes descartados por criterio vs.\ mensajes retenidos.\relax }}{9}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:filter_stats}{{3}{9}{Mensajes descartados por criterio vs.\ mensajes retenidos.\relax }{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Mensajes cortos}{9}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Preprocesamiento (\texttt  {preprocess.py})}{9}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Pipeline por mensaje}{9}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Contextualización de mensajes cortos}{9}{subsection.6.2}\protected@file@percent }
+\newlabel{lst:context}{{2}{10}{Contextualización en preprocess.py}{lstlisting.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}{\ignorespaces Contextualización en preprocess.py}}{10}{lstlisting.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Lematización con spaCy}{10}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Etiquetado de negaciones}{10}{subsection.6.4}\protected@file@percent }
+\newlabel{lst:neg}{{3}{10}{Negation tagging con ventana de 3 tokens}{lstlisting.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3}{\ignorespaces Negation tagging con ventana de 3 tokens}}{10}{lstlisting.3}\protected@file@percent }
+\citation{mohammad2013crowdsourcing}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Ejemplo de negation tagging para ``no aprobé el examen''.\relax }}{11}{table.caption.6}\protected@file@percent }
+\newlabel{tab:neg_ejemplo}{{3}{11}{Ejemplo de negation tagging para ``no aprobé el examen''.\relax }{table.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Estadísticas del corpus preprocesado}{11}{subsection.6.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Top 30 tokens más frecuentes.\relax }}{11}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:top_tokens}{{4}{11}{Top 30 tokens más frecuentes.\relax }{figure.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Distribución de longitud de mensajes (tokens).\relax }}{11}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:token_lengths}{{5}{11}{Distribución de longitud de mensajes (tokens).\relax }{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Lexicón de sentimiento (\texttt  {data/lexicon.json})}{11}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Construcción y estructura}{11}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Inversión por negación (NEG\_EMOTION\_MAP)}{12}{subsection.7.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Mapa de inversión de emociones para tokens negados.\relax }}{12}{table.caption.8}\protected@file@percent }
+\newlabel{tab:neg_emo}{{4}{12}{Mapa de inversión de emociones para tokens negados.\relax }{table.caption.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Distribución del lexicón}{12}{subsection.7.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Distribución de scores en el lexicón.\relax }}{12}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:lex_scores}{{6}{12}{Distribución de scores en el lexicón.\relax }{figure.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Palabras por emoción NRC en el lexicón.\relax }}{12}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:lex_emo}{{7}{12}{Palabras por emoción NRC en el lexicón.\relax }{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Análisis de sentimiento (\texttt  {sentiment.py})}{12}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Método 1: Suma léxica (\texttt  {sentiment\_score})}{13}{subsection.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {8.1.1}Algoritmo}{13}{subsubsection.8.1.1}\protected@file@percent }
+\newlabel{lst:score}{{4}{13}{Función de scoring léxico}{lstlisting.4}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4}{\ignorespaces Función de scoring léxico}}{13}{lstlisting.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {8.1.2}Fórmula}{13}{subsubsection.8.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Método 2: Similitud coseno TF-IDF (\texttt  {cosine\_score})}{13}{subsection.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {8.2.1}Motivación}{14}{subsubsection.8.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {8.2.2}Vector de dirección del lexicón}{14}{subsubsection.8.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {8.2.3}Similitud coseno}{14}{subsubsection.8.2.3}\protected@file@percent }
+\newlabel{lst:cosine}{{5}{14}{Construcción del vector de dirección y cómputo coseno}{lstlisting.5}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5}{\ignorespaces Construcción del vector de dirección y cómputo coseno}}{14}{lstlisting.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Método 3: Señales emoji y reacciones}{15}{subsection.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {8.3.1}Emojis en el texto}{15}{subsubsection.8.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Mapa de emojis con score y emociones NRC (selección).\relax }}{15}{table.caption.10}\protected@file@percent }
+\newlabel{tab:emojis}{{5}{15}{Mapa de emojis con score y emociones NRC (selección).\relax }{table.caption.10}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {8.3.2}Reacciones del grupo}{15}{subsubsection.8.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}Score combinado}{15}{subsection.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.5}Resultados}{16}{subsection.8.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Distribución del sentimiento combinado (N=2\,360).\relax }}{16}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:sent_dist}{{8}{16}{Distribución del sentimiento combinado (N=2\,360).\relax }{figure.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Comparación de los tres métodos.\relax }}{16}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:sent_3m}{{9}{16}{Comparación de los tres métodos.\relax }{figure.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Matrices de acuerdo entre métodos.\relax }}{16}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:sent_acuerdo}{{10}{16}{Matrices de acuerdo entre métodos.\relax }{figure.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Evolución temporal del sentimiento combinado (media diaria). Las zonas verdes indican períodos con score positivo; las rojas, períodos negativos.\relax }}{16}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:sent_temp}{{11}{16}{Evolución temporal del sentimiento combinado (media diaria). Las zonas verdes indican períodos con score positivo; las rojas, períodos negativos.\relax }{figure.caption.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.6}Emociones NRC}{17}{subsection.8.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Distribución global de las 8 emociones NRC.\relax }}{17}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:emo_radar}{{12}{17}{Distribución global de las 8 emociones NRC.\relax }{figure.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Emociones por fuente: lexicón, emojis, reacciones.\relax }}{17}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:emo_fuentes}{{13}{17}{Emociones por fuente: lexicón, emojis, reacciones.\relax }{figure.caption.14}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Modelado de tópicos (\texttt  {topics.py})}{17}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Preprocesamiento TF-IDF para tópicos}{17}{subsection.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}LDA — Latent Dirichlet Allocation}{17}{subsection.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {9.2.1}Modelo generativo}{17}{subsubsection.9.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {9.2.2}Parámetros}{18}{subsubsection.9.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {9.2.3}Resultados LDA}{18}{subsubsection.9.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Top 8 palabras por tópico LDA (K=5).\relax }}{18}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:lda_words}{{14}{18}{Top 8 palabras por tópico LDA (K=5).\relax }{figure.caption.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Distribución de emociones NRC por tópico LDA. Cada celda muestra la proporción de mensajes del tópico con esa emoción dominante.\relax }}{18}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:lda_emo}{{15}{18}{Distribución de emociones NRC por tópico LDA. Cada celda muestra la proporción de mensajes del tópico con esa emoción dominante.\relax }{figure.caption.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Sentimiento medio y volumen de mensajes por tópico LDA.\relax }}{19}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:lda_sent}{{16}{19}{Sentimiento medio y volumen de mensajes por tópico LDA.\relax }{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3}K-Means}{19}{subsection.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {9.3.1}Motivación}{19}{subsubsection.9.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {9.3.2}Algoritmo}{19}{subsubsection.9.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Top 8 palabras por cluster K-Means (K=5).\relax }}{19}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:km_words}{{17}{19}{Top 8 palabras por cluster K-Means (K=5).\relax }{figure.caption.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4}Comparación LDA vs.\ K-Means}{19}{subsection.9.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Cadenas de Markov (\texttt  {markov.py})}{20}{section.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.1}Definición del modelo}{20}{subsection.10.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2}Construcción de la matriz de transición}{20}{subsection.10.2}\protected@file@percent }
+\newlabel{lst:markov}{{6}{20}{Construcción de la matriz de transición}{lstlisting.6}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6}{\ignorespaces Construcción de la matriz de transición}}{20}{lstlisting.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Matriz de transición de la cadena de Markov. Cada celda $P_{ij}$ es la probabilidad de pasar del estado $i$ al estado $j$.\relax }}{20}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:markov_mat}{{18}{20}{Matriz de transición de la cadena de Markov. Cada celda $P_{ij}$ es la probabilidad de pasar del estado $i$ al estado $j$.\relax }{figure.caption.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.3}Distribución estacionaria}{21}{subsection.10.3}\protected@file@percent }
+\newlabel{lst:stat}{{7}{21}{Cálculo de la distribución estacionaria}{lstlisting.7}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7}{\ignorespaces Cálculo de la distribución estacionaria}}{21}{lstlisting.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Distribución estacionaria $\pi $.\relax }}{21}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:markov_stat}{{19}{21}{Distribución estacionaria $\pi $.\relax }{figure.caption.20}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Tiempo medio de permanencia por estado.\relax }}{21}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:markov_res}{{20}{21}{Tiempo medio de permanencia por estado.\relax }{figure.caption.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.4}Tiempo medio de permanencia}{21}{subsection.10.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.5}Tiempo medio de primera pasada (MFPT)}{21}{subsection.10.5}\protected@file@percent }
+\newlabel{lst:mfpt}{{8}{22}{Tiempo de primera pasada como sistema lineal}{lstlisting.8}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8}{\ignorespaces Tiempo de primera pasada como sistema lineal}}{22}{lstlisting.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11}Dashboard interactivo (\texttt  {dashboard/app.py})}{22}{section.11}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Páginas del dashboard y su contenido.\relax }}{22}{table.caption.21}\protected@file@percent }
+\newlabel{tab:dash}{{6}{22}{Páginas del dashboard y su contenido.\relax }{table.caption.21}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {12}Comparación con Gemini (\texttt  {page\_gemini})}{22}{section.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.1}Motivación}{22}{subsection.12.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.2}Configuración de la llamada a la API}{23}{subsection.12.2}\protected@file@percent }
+\newlabel{lst:tool}{{9}{23}{Schema de la herramienta classify\_message}{lstlisting.9}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9}{\ignorespaces Schema de la herramienta classify\_message}}{23}{lstlisting.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3}Muestra balanceada y retry con backoff}{23}{subsection.12.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4}Resultados}{23}{subsection.12.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces Matriz de confusión entre el pipeline léxico y Gemini. \textit  {(Figura generada si gemini\_results.json está disponible.)}\relax }}{24}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:gemini_conf}{{21}{24}{Matriz de confusión entre el pipeline léxico y Gemini. \textit {(Figura generada si gemini\_results.json está disponible.)}\relax }{figure.caption.22}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {13}Resultados y discusión}{24}{section.13}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Resumen de resultados del proyecto.\relax }}{24}{table.caption.23}\protected@file@percent }
+\newlabel{tab:resultados}{{7}{24}{Resumen de resultados del proyecto.\relax }{table.caption.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {13.1}Hallazgos principales}{24}{subsection.13.1}\protected@file@percent }
+\bibcite{liu2012sentiment}{1}
+\bibcite{mohammad2013crowdsourcing}{2}
+\bibcite{rosenthal2019}{3}
+\bibcite{salton1988term}{4}
+\bibcite{blei2003latent}{5}
+\@writefile{toc}{\contentsline {subsection}{\numberline {13.2}Limitaciones}{25}{subsection.13.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {14}Conclusiones}{25}{section.14}\protected@file@percent }
+\gdef \LT@i {\LT@entry 
+    {1}{111.58464pt}\LT@entry 
+    {1}{43.92398pt}\LT@entry 
+    {1}{211.16928pt}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Lexicón de sentimiento completo}{27}{appendix.A}\protected@file@percent }
+\newlabel{app:lexicon}{{A}{27}{Lexicón de sentimiento completo}{appendix.A}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Parámetros del sistema}{29}{appendix.B}\protected@file@percent }
+\newlabel{app:params}{{B}{29}{Parámetros del sistema}{appendix.B}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Parámetros configurables del pipeline con su valor y justificación.\relax }}{29}{table.caption.24}\protected@file@percent }
+\newlabel{tab:params}{{9}{29}{Parámetros configurables del pipeline con su valor y justificación.\relax }{table.caption.24}{}}
+\gdef \@abspage@last{30}

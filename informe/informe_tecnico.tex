@@ -1,0 +1,1303 @@
+%===============================================================
+% Análisis de Sentimiento en Mensajes de Grupo Universitario de Telegram
+% Compilar con: pdflatex informe_tecnico.tex (dos veces)
+% Requiere: paquetes listings, booktabs, longtable, tikz, pgfplots,
+%           hyperref, babel/english, geometry
+%===============================================================
+\documentclass[12pt,a4paper]{article}
+
+% ---- Codificación y lengua ----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\addto\captionsenglish{%
+  \renewcommand{\contentsname}{Índice}%
+  \renewcommand{\figurename}{Figura}%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\appendixname}{Anexo}%
+  \renewcommand{\refname}{Referencias}%
+}
+
+% ---- Márgenes ----
+\usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm]{geometry}
+
+% ---- Tipografía ----
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---- Matemáticas ----
+\usepackage{amsmath,amssymb}
+
+% ---- Colores ----
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\definecolor{azulAS}{RGB}{30,90,160}
+\definecolor{verdePos}{RGB}{46,125,50}
+\definecolor{rojoNeg}{RGB}{183,28,28}
+\definecolor{grisCelda}{RGB}{240,245,250}
+
+% ---- Gráficos y figuras ----
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf}
+
+% ---- TikZ para diagramas ----
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit,
+                decorations.pathreplacing, calc, backgrounds, shadows}
+
+% ---- Tablas ----
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+
+% ---- Código fuente ----
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{grisCelda},
+  frame=single,
+  breaklines=true,
+  captionpos=b,
+  keywordstyle=\color{azulAS}\bfseries,
+  commentstyle=\color{verdePos},
+  stringstyle=\color{rojoNeg},
+  language=Python,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt
+}
+
+% ---- Hipervínculos ----
+\usepackage[colorlinks=true, linkcolor=azulAS, citecolor=verdePos,
+            urlcolor=azulAS, bookmarks=true]{hyperref}
+
+% ---- Encabezados ----
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Análisis de Sentimiento --- Telegram}
+\fancyhead[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\emergencystretch=3em
+
+% ---- Espaciado ----
+\usepackage{setspace}
+\onehalfspacing
+
+% ---- Secciones con color ----
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{azulAS}}{\thesection.}{0.5em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{azulAS}}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape\color{azulAS}}{\thesubsubsection.}{0.5em}{}
+
+% ---- Enumeraciones ----
+\usepackage{enumitem}
+
+%===============================================================
+\begin{document}
+%===============================================================
+
+%---------------------------------------------------------------
+% CARÁTULA
+%---------------------------------------------------------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \singlespacing
+  \centering
+
+  \vspace*{0.5cm}
+
+  {\Large\bfseries Universidad Mayor de San Andrés}\\[0.3em]
+  {\normalsize Facultad de Ciencias Puras y Naturales}\\[0.15em]
+  {\normalsize Carrera de Informática}
+
+  \vspace{0.5cm}
+
+  \includegraphics[width=2.8cm]{img/Logo_Umsa.png}
+
+  \vspace{0.6cm}
+
+  {\color{azulAS}\rule{\linewidth}{1.5pt}}
+  \vspace{0.35cm}
+
+  {\LARGE\bfseries Análisis de Sentimiento}\\[0.35em]
+  {\large en Mensajes de un Grupo Universitario\\[0.15em]
+   de Telegram mediante Procesamiento\\[0.15em]
+   de Lenguaje Natural}
+
+  \vspace{0.35cm}
+  {\color{azulAS}\rule{\linewidth}{1.5pt}}
+
+  \vspace{0.7cm}
+
+  {\large Maximiliano Gómez Mallo}\\[0.15em]
+  {\normalsize 14480221}
+
+  \vspace{0.7cm}
+
+  \begin{tabular}{ll}
+    \textbf{Materia:}  & Minería de Datos \\[0.25em]
+    \textbf{Docente:}  & Menfy Morales Rios                \\[0.25em]
+    \textbf{Fecha:}    & La Paz, Bolivia --- Abril 2026     \\
+  \end{tabular}
+
+\end{titlepage}
+
+%---------------------------------------------------------------
+\tableofcontents
+\newpage
+%---------------------------------------------------------------
+
+%===============================================================
+\section{Introducción}
+%===============================================================
+
+Los grupos de mensajería instantánea se han convertido en espacios de comunicación cotidiana
+donde los usuarios expresan emociones, opiniones y necesidades con una espontaneidad que
+los distingue de otros canales formales.
+Un grupo universitario de Telegram concentra, en un único flujo de mensajes, consultas
+académicas, quejas sobre el sistema de inscripciones, reacciones a notas y exámenes,
+y expresiones de apoyo mutuo entre estudiantes.
+
+El presente proyecto construye un \textbf{pipeline completo de análisis de sentimiento}
+para ese tipo de corpus, combinando técnicas clásicas de PLN con modelos probabilísticos
+avanzados y validación mediante un modelo de lenguaje grande (LLM).
+El corpus consiste en \textbf{2\,816 mensajes crudos} extraídos a lo largo de
+aproximadamente cinco meses del grupo, de los cuales \textbf{2\,360 mensajes}
+superan los filtros de calidad y son analizados.
+
+El pipeline atraviesa las siguientes etapas:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Recolección}: descarga automatizada vía API de Telegram (Telethon).
+  \item \textbf{Filtrado}: eliminación de mensajes no textuales, reenvíos y servicios.
+  \item \textbf{Preprocesamiento}: lematización en español (spaCy), etiquetado de negaciones,
+        eliminación de stopwords.
+  \item \textbf{Clasificación de sentimiento}: tres métodos complementarios
+        (lexicón suma, similitud coseno TF-IDF, señales emoji/reacciones).
+  \item \textbf{Modelado de tópicos}: LDA y K-Means sobre el vocabulario TF-IDF.
+  \item \textbf{Cadenas de Markov}: análisis de transiciones entre estados emocionales.
+  \item \textbf{Dashboard interactivo}: visualización con Streamlit y Plotly.
+  \item \textbf{Validación con Gemini}: comparación con clasificación cero-disparo.
+\end{enumerate}
+
+El documento se organiza así: antecedentes (\S\,2), descripción del corpus (\S\,3),
+recolección (\S\,4), filtrado (\S\,5), preprocesamiento (\S\,6), lexicón (\S\,7),
+análisis de sentimiento (\S\,8), tópicos (\S\,9), Markov (\S\,10), dashboard (\S\,11),
+comparación con Gemini (\S\,12), resultados (\S\,13), conclusiones (\S\,14) y anexos.
+
+%===============================================================
+\section{Antecedentes}
+%===============================================================
+
+\subsection{Análisis de sentimiento en redes sociales}
+
+El análisis de sentimiento (también llamado \textit{opinion mining}) consiste en identificar
+automáticamente la polaridad emocional de un texto: si el emisor expresa una actitud
+positiva, negativa o neutra \cite{liu2012sentiment}.
+Su aplicación a mensajes de redes sociales presenta desafíos particulares: lenguaje coloquial,
+uso intensivo de emojis, abreviaturas, mezcla de idiomas e ironía son fenómenos frecuentes
+que degradan el rendimiento de los clasificadores estándar \cite{rosenthal2019}.
+
+\subsection{Lexicón NRC de emociones}
+
+Mohammad y Turney \cite{mohammad2013crowdsourcing} desarrollaron el \textbf{NRC Emotion Lexicon},
+una lista de palabras en inglés anotadas manualmente con ocho emociones básicas
+(\textit{anger, anticipation, disgust, fear, joy, sadness, surprise, trust}) y dos
+polaridades (\textit{positive, negative}).
+Su diseño se basa en la teoría de emociones de Plutchik, que propone ocho emociones primarias
+organizadas en pares opuestos (alegría--tristeza, ira--confianza, etc.).
+Para este proyecto se construyó un lexicón análogo en \textbf{español}, adaptado al vocabulario
+universitario boliviano, con scores numéricos de $-5$ a $+5$.
+
+\subsection{TF-IDF y representación vectorial de documentos}
+
+La vectorización TF-IDF (\textit{Term Frequency–Inverse Document Frequency})
+\cite{salton1988term} transforma textos en vectores numéricos donde cada componente
+representa la importancia de un término en un documento relativa al corpus:
+\[
+  \text{tfidf}(t, d) = \text{tf}(t, d) \cdot \log\frac{N}{1 + \text{df}(t)}
+\]
+donde $\text{tf}(t,d)$ es la frecuencia del término $t$ en el documento $d$,
+$N$ es el total de documentos y $\text{df}(t)$ es el número de documentos que contienen $t$.
+
+\subsection{Latent Dirichlet Allocation (LDA)}
+
+LDA \cite{blei2003latent} es un modelo probabilístico generativo que asume que cada
+documento es una mezcla de tópicos latentes ($\theta_d \sim \text{Dirichlet}(\alpha)$) y
+que cada tópico es una distribución sobre el vocabulario ($\beta_k \sim \text{Dirichlet}(\eta)$).
+La inferencia estima la distribución de tópicos por documento y la distribución de palabras
+por tópico mediante métodos variacionales u MCMC.
+
+\subsection{Cadenas de Markov en modelos de lenguaje}
+
+Una \textbf{cadena de Markov} es un proceso estocástico donde la probabilidad de
+transitar al estado $j$ desde el estado $i$ depende únicamente del estado actual
+(propiedad de Markov).
+Formalmente, la matriz de transición $P$ con $P_{ij} = P(X_{t+1}=j \mid X_t=i)$
+caracteriza completamente el proceso.
+Aplicadas a secuencias de sentimiento, permiten modelar la dinámica emocional
+de un grupo: con qué frecuencia se transita de un estado negativo a uno positivo,
+y cuánto tiempo permanece el grupo en cada estado.
+
+%===============================================================
+\section{Descripción del corpus}
+%===============================================================
+
+\subsection{Origen y período}
+
+El corpus proviene del grupo de "Temporada" de la carrera de Informática de la UMSA, un espacio de comunicación entre estudiantes de distintos semestres.
+Los mensajes abarcan aproximadamente \textbf{cinco meses} de actividad, desde noviembre de 2025.
+El grupo concentra consultas sobre materias, docentes, inscripciones, exámenes y
+el sistema universitario en general.
+
+\subsection{Estadísticas del pipeline}
+
+La Figura~\ref{fig:pipeline_funnel} muestra el volumen de mensajes en cada etapa.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{img/pipeline_funnel.png}
+  \caption{Mensajes por etapa del pipeline. De 2\,816 mensajes crudos se retienen
+           2\,360 tras el filtrado (83,8\,\%).}
+  \label{fig:pipeline_funnel}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Estadísticas del corpus por etapa.}
+  \label{tab:corpus}
+  \begin{tabular}{lrr}
+    \toprule
+    \textbf{Etapa} & \textbf{Mensajes} & \textbf{Retención} \\
+    \midrule
+    Raw (fetch.py)            & 2\,816 & 100,0\,\% \\
+    Filtrados (filter.py)     & 2\,360 &  83,8\,\% \\
+    Preprocesados (preprocess.py) & 2\,360 & --- \\
+    Analizados (sentiment.py) & 2\,360 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Distribución de tipos de mensaje}
+
+La Figura~\ref{fig:raw_types} muestra que el 77,5\,\% de los mensajes son de texto plano.
+El resto incluye fotos, mensajes de servicio (join/leave), stickers, documentos y gifs.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{img/raw_types.png}
+  \caption{Distribución de tipos de mensaje en el corpus crudo (N=2\,816).}
+  \label{fig:raw_types}
+\end{figure}
+
+%===============================================================
+\section{Recolección de datos (\texttt{fetch.py})}
+%===============================================================
+
+\subsection{API de Telegram con Telethon}
+
+La extracción utiliza \textbf{Telethon}, una biblioteca Python asíncrona que implementa
+el protocolo MTProto de Telegram.
+La autenticación requiere un \texttt{api\_id} y \texttt{api\_hash} obtenidos en
+\texttt{my.telegram.org}, más el número de teléfono del usuario.
+Las credenciales se almacenan en \texttt{.env} y se cargan con \texttt{python-dotenv}.
+
+\subsection{Lógica de extracción}
+
+El script descarga mensajes en orden cronológico inverso (del más nuevo al más antiguo)
+con un límite temporal de cinco meses, usando \texttt{iter\_messages} de Telethon:
+
+\begin{lstlisting}[caption={Núcleo de la extracción en fetch.py},label={lst:fetch}]
+async with client:
+    async for msg in client.iter_messages(chat_id, limit=None):
+        if msg.date < cutoff:
+            break
+        record = {
+            "id":          msg.id,
+            "date":        msg.date.isoformat(),
+            "sender_id":   msg.sender_id,
+            "sender_name": get_name(msg.sender),
+            "text":        msg.text or "",
+            "type":        classify_type(msg),
+            "is_forward":  bool(msg.forward),
+            "reply_to_id": msg.reply_to_msg_id,
+            "reactions":   extract_reactions(msg),
+        }
+        messages.append(record)
+\end{lstlisting}
+
+\subsection{Clasificación de tipos de mensaje}
+
+Cada mensaje se etiqueta según el tipo de media adjunta:
+\texttt{message} (solo texto), \texttt{photo}, \texttt{sticker}, \texttt{gif},
+\texttt{video}, \texttt{voice}, \texttt{audio}, \texttt{document} y \texttt{service}
+(mensajes del sistema como entradas/salidas de usuarios).
+
+\subsection{Reacciones}
+
+Las reacciones de Telegram se almacenan como un diccionario \texttt{\{emoji: count\}},
+por ejemplo \texttt{\{"pulgar\_arriba": 3, "corazon": 1\}}.
+Constituyen una señal de sentimiento colectivo del grupo, separada del texto del mensaje.
+
+%===============================================================
+\section{Filtrado (\texttt{filter.py})}
+%===============================================================
+
+\subsection{Criterios de exclusión}
+
+No todos los mensajes contienen información semántica útil para el análisis de sentimiento.
+Se aplican los siguientes criterios de descarte, con su justificación:
+
+\begin{table}[H]
+  \centering
+  \caption{Criterios de filtrado y justificación.}
+  \label{tab:filter}
+  \begin{tabularx}{\textwidth}{lXr}
+    \toprule
+    \textbf{Criterio} & \textbf{Justificación} & \textbf{Descartados} \\
+    \midrule
+    \texttt{type == service}  & Mensajes del sistema, sin contenido semántico & 130 \\
+    Sticker / gif / voice / audio & Media sin texto, no analizables con lexicón & 17 \\
+    \texttt{is\_forward == true} & Contenido externo, no refleja sentimiento del grupo & 148 \\
+    Texto vacío & Sin contenido textual & 97 \\
+    Solo URL & No aporta sentimiento propio & 64 \\
+    \midrule
+    \textbf{Total descartados} & & \textbf{456} \\
+    \textbf{Retenidos}         & & \textbf{2\,360} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{img/filter_stats.png}
+  \caption{Mensajes descartados por criterio vs.\ mensajes retenidos.}
+  \label{fig:filter_stats}
+\end{figure}
+
+\subsection{Mensajes cortos}
+
+Los mensajes de una sola palabra (o muy breves) carecen de contexto suficiente para
+clasificarlos correctamente.
+Se marcan con \texttt{is\_short: true} para que el paso de preprocesamiento les agregue
+texto de contexto.
+
+%===============================================================
+\section{Preprocesamiento (\texttt{preprocess.py})}
+%===============================================================
+
+\subsection{Pipeline por mensaje}
+
+Cada mensaje atraviesa cinco transformaciones secuenciales:
+
+\begin{enumerate}
+  \item \textbf{Contextualización} (solo mensajes \texttt{is\_short}).
+  \item \textbf{Limpieza de texto}: minúsculas, eliminación de URLs y caracteres no alfabéticos.
+  \item \textbf{Lematización}: spaCy \texttt{es\_core\_news\_sm}.
+  \item \textbf{Etiquetado de negaciones}: prefijo \texttt{NEG\_}.
+  \item \textbf{Eliminación de stopwords}: NLTK español.
+\end{enumerate}
+
+\subsection{Contextualización de mensajes cortos}
+
+Un mensaje como ``No'' o ``Ojalá'' es ambiguo sin contexto.
+El preprocesador les asigna un texto de apoyo con el siguiente orden de prioridad:
+
+\begin{enumerate}[nosep]
+  \item Si el mensaje es una respuesta (\texttt{reply\_to\_id}), se antepone el texto del
+        mensaje referenciado.
+  \item Si no, se antepone el texto del mensaje inmediatamente anterior en el historial.
+  \item Si no hay ninguno de los dos, se procesa solo.
+\end{enumerate}
+
+\begin{lstlisting}[caption={Contextualización en preprocess.py},label={lst:context}]
+def build_context_text(msg, id_to_text, prev_text):
+    if not msg.get("is_short"):
+        return None
+    if msg["reply_to_id"] and msg["reply_to_id"] in id_to_text:
+        return id_to_text[msg["reply_to_id"]]
+    return prev_text  # retroceso posicional
+\end{lstlisting}
+
+\subsection{Lematización con spaCy}
+
+La lematización reduce cada token a su forma base.
+Por ejemplo, ``inscribieron'' → ``inscribir'', ``materias'' → ``materia''.
+Se usa el modelo \texttt{es\_core\_news\_sm} con los componentes \texttt{tagger} y
+\texttt{morphologizer} activados (NER y parser desactivados para mayor velocidad).
+
+\subsection{Etiquetado de negaciones}
+
+Las negaciones invierten el significado de los tokens adyacentes.
+La frase ``no es bueno'' no es positiva; su polaridad es negativa.
+El algoritmo aplica una \textbf{ventana deslizante} de 3 tokens tras cada negador:
+
+\begin{lstlisting}[caption={Negation tagging con ventana de 3 tokens},label={lst:neg}]
+NEGATORS  = {"no", "ni", "nunca", "jamás", "tampoco", "sin", "nada", "nadie"}
+NEG_WINDOW = 3
+
+def apply_negation_tagging(tokens):
+    result, neg_remaining = [], 0
+    for tok in tokens:
+        if tok in NEGATORS:
+            neg_remaining = NEG_WINDOW
+            result.append(tok)
+        elif neg_remaining > 0:
+            result.append(f"NEG_{tok}")
+            neg_remaining -= 1
+        else:
+            result.append(tok)
+    return result
+\end{lstlisting}
+
+El efecto se ilustra en la Tabla~\ref{tab:neg_ejemplo}:
+
+\begin{table}[H]
+  \centering
+  \caption{Ejemplo de negation tagging para ``no aprobé el examen''.}
+  \label{tab:neg_ejemplo}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Texto original} & \textbf{Tras lematizar} & \textbf{Tras NEG tagging} \\
+    \midrule
+    no & no & no (negador) \\
+    aprobé & aprobar & NEG\_aprobar \\
+    el & el & NEG\_el \\
+    examen & examen & NEG\_examen \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Estadísticas del corpus preprocesado}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/top_tokens.png}
+    \caption{Top 30 tokens más frecuentes.}
+    \label{fig:top_tokens}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/token_lengths.png}
+    \caption{Distribución de longitud de mensajes (tokens).}
+    \label{fig:token_lengths}
+  \end{minipage}
+\end{figure}
+
+El vocabulario total del corpus es de \textbf{2\,812 tokens únicos}.
+La longitud media de mensaje es de \textbf{7,5 tokens} (mediana: 5), lo que refleja la
+naturaleza conversacional y fragmentada del lenguaje en Telegram.
+
+%===============================================================
+\section{Lexicón de sentimiento (\texttt{data/lexicon.json})}
+%===============================================================
+
+\subsection{Construcción y estructura}
+
+Se construyó un lexicón propio en español inspirado en el NRC Emotion Lexicon \cite{mohammad2013crowdsourcing},
+adaptado al vocabulario universitario boliviano.
+Cada entrada asocia una palabra con:
+\begin{itemize}[nosep]
+  \item \textbf{score}: entero en $[-5, +5]$ que indica polaridad e intensidad.
+  \item \textbf{emotions}: lista de emociones NRC presentes.
+\end{itemize}
+
+Ejemplo de entradas:
+
+\begin{lstlisting}[language={}]
+"excelente": {"score": 4,  "emotions": ["joy", "positive", "trust", "anticipation"]},
+"reprobado": {"score": -4, "emotions": ["sadness", "negative", "anger"]},
+"inscripcion": {"score":  1, "emotions": ["anticipation", "positive"]},
+"NEG_bueno":  se invierte -> score: -2, emociones: ["negative", "anger"]
+\end{lstlisting}
+
+El lexicón contiene \textbf{175 términos} y cubre el vocabulario universitario
+boliviano más relevante: materias, docentes, exámenes, inscripciones, etc.
+
+\subsection{Inversión por negación (NEG\_EMOTION\_MAP)}
+
+Cuando un token está prefijado con \texttt{NEG\_}, su score se invierte y sus
+emociones se transforman según el siguiente mapa:
+
+\begin{table}[H]
+  \centering
+  \caption{Mapa de inversión de emociones para tokens negados.}
+  \label{tab:neg_emo}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Emoción original} & \textbf{Emoción invertida} \\
+    \midrule
+    joy           & sadness \\
+    sadness       & joy \\
+    anger         & trust \\
+    trust         & anger \\
+    fear          & trust \\
+    disgust       & trust \\
+    anticipation  & surprise \\
+    surprise      & anticipation \\
+    positive      & negative \\
+    negative      & positive \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Distribución del lexicón}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/lexicon_scores.png}
+    \caption{Distribución de scores en el lexicón.}
+    \label{fig:lex_scores}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/lexicon_emotions.png}
+    \caption{Palabras por emoción NRC en el lexicón.}
+    \label{fig:lex_emo}
+  \end{minipage}
+\end{figure}
+
+%===============================================================
+\section{Análisis de sentimiento (\texttt{sentiment.py})}
+%===============================================================
+
+La clasificación de sentimiento combina \textbf{tres métodos complementarios},
+cada uno capturando una dimensión distinta de la expresión emocional.
+
+\subsection{Método 1: Suma léxica (\texttt{sentiment\_score})}
+
+\subsubsection{Algoritmo}
+
+Para cada mensaje, se itera sobre sus tokens y se consulta el lexicón:
+
+\begin{lstlisting}[caption={Función de scoring léxico},label={lst:score}]
+def score_message(tokens, lexicon):
+    score, emotion_vec, tokens_scored = 0.0, defaultdict(int), 0
+    for tok in tokens:
+        is_neg = tok.startswith("NEG_")
+        base   = tok[4:] if is_neg else tok
+        entry  = lexicon.get(base)
+        if entry is None:
+            continue
+        tokens_scored += 1
+        tok_score    = -entry["score"] if is_neg else entry["score"]
+        tok_emotions = [NEG_EMOTION_MAP.get(e, e) for e in entry["emotions"]] \
+                       if is_neg else entry["emotions"]
+        score += tok_score
+        for e in tok_emotions:
+            emotion_vec[e] += 1
+    dominant = max(
+        {e: emotion_vec[e] for e in EMOTIONS if emotion_vec[e] > 0},
+        key=lambda e: emotion_vec[e], default="neutral"
+    )
+    sentiment = "positive" if score > 0 else ("negative" if score < 0 else "neutral")
+    return {"sentiment_score": score, "sentiment": sentiment,
+            "emotion_vector": dict(emotion_vec), "dominant_emotion": dominant}
+\end{lstlisting}
+
+\subsubsection{Fórmula}
+
+\[
+  s_{\text{léx}}(d) = \sum_{t \in d} \text{score}(t) \cdot (-1)^{\mathbb{1}[t \text{ es NEG\_}]}
+\]
+
+El sentimiento final es:
+\[
+  y_{\text{léx}} =
+  \begin{cases}
+    \text{positive} & \text{si } s_{\text{léx}} > 0 \\
+    \text{negative} & \text{si } s_{\text{léx}} < 0 \\
+    \text{neutral}  & \text{si } s_{\text{léx}} = 0
+  \end{cases}
+\]
+
+\subsection{Método 2: Similitud coseno TF-IDF (\texttt{cosine\_score})}
+
+\subsubsection{Motivación}
+
+La suma léxica no considera la distribución estadística de los términos en el corpus.
+Un término muy frecuente en todos los mensajes no es discriminativo.
+El método coseno pondera cada token por su TF-IDF, lo que reduce la influencia de
+términos comunes y amplifica la de términos informativos.
+
+\subsubsection{Vector de dirección del lexicón}
+
+Se construye un vector $d \in \mathbb{R}^{|V|}$ en el espacio TF-IDF, donde cada
+componente $d_i$ es el score léxico del término correspondiente:
+
+\[
+  d_i =
+  \begin{cases}
+    -\text{score}(\text{base}(f_i)) & \text{si } f_i \text{ empieza con } \texttt{neg\_} \\
+    \phantom{-}\text{score}(f_i)    & \text{si } f_i \in \text{lexicón} \\
+    0                               & \text{en otro caso}
+  \end{cases}
+\]
+
+\subsubsection{Similitud coseno}
+
+Para el documento $i$ con vector TF-IDF $x_i$:
+
+\[
+  \text{cosine}(x_i, d) = \frac{x_i \cdot d}{\|x_i\| \cdot \|d\| + \varepsilon}
+\]
+
+\begin{lstlisting}[caption={Construcción del vector de dirección y cómputo coseno},label={lst:cosine}]
+vectorizer = TfidfVectorizer(min_df=1)
+X = vectorizer.fit_transform(corpus)          # (n_docs, n_features)
+features = vectorizer.get_feature_names_out()
+
+direction = np.zeros(len(features))
+for i, feat in enumerate(features):
+    if feat.startswith("neg_"):
+        entry = lexicon.get(feat[4:])
+        if entry: direction[i] = -entry["score"]
+    else:
+        entry = lexicon.get(feat)
+        if entry: direction[i] = entry["score"]
+
+dot    = X.dot(direction)
+norms  = np.sqrt(X.power(2).sum(axis=1)).A1
+cosines = dot / (norms * np.linalg.norm(direction) + 1e-10)
+\end{lstlisting}
+
+El umbral de clasificación es $\pm 0.01$, elegido empíricamente para separar mensajes
+con señal débil (neutros) de los claramente positivos o negativos.
+
+\subsection{Método 3: Señales emoji y reacciones}
+
+\subsubsection{Emojis en el texto}
+
+El texto original (antes de limpiar) se analiza carácter a carácter buscando emojis
+conocidos.
+Cada emoji suma su score y sus emociones NRC al vector del mensaje:
+
+\begin{table}[H]
+  \centering\small
+  \caption{Mapa de emojis con score y emociones NRC (selección).}
+  \label{tab:emojis}
+  \begin{tabular}{llrp{5.5cm}}
+    \toprule
+    \textbf{Emoji} & \textbf{Unicode} & \textbf{Score} & \textbf{Emociones} \\
+    \midrule
+    Cara llorando de risa   & \texttt{U+1F602} & +2 & joy, positive \\
+    Cara sonriente          & \texttt{U+1F60A} & +2 & joy, positive, trust \\
+    Pulgar arriba           & \texttt{U+1F44D} & +2 & positive, trust \\
+    Cohete                  & \texttt{U+1F680} & +2 & anticipation, joy, positive \\
+    Marca de verificación   & \texttt{U+2705}  & +2 & positive, trust \\
+    Cara pensativa          & \texttt{U+1F614} & -2 & sadness, negative \\
+    Cara llorando           & \texttt{U+1F622} & -2 & sadness, negative, fear \\
+    Cara derritiéndose      & \texttt{U+1FAE0} & -2 & disgust, sadness, negative \\
+    Sirena de emergencia    & \texttt{U+1F6A8} & -1 & fear, anticipation, negative \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Reacciones del grupo}
+
+Las reacciones que recibe un mensaje representan la respuesta emocional colectiva
+del grupo, ponderada por la cantidad de veces que se emitió cada reacción:
+
+\[
+  s_{\text{react}} = \sum_{\text{emoji}_k} \text{score}(\text{emoji}_k) \times \text{count}(\text{emoji}_k)
+\]
+
+\subsection{Score combinado}
+
+El score final integra los tres métodos:
+
+\[
+  s_{\text{combined}} = s_{\text{léx}} + s_{\text{emoji}} + s_{\text{react}}
+\]
+
+\[
+  y_{\text{combined}} =
+  \begin{cases}
+    \text{positive} & \text{si } s_{\text{combined}} > 0 \\
+    \text{negative} & \text{si } s_{\text{combined}} < 0 \\
+    \text{neutral}  & \text{si } s_{\text{combined}} = 0
+  \end{cases}
+\]
+
+\subsection{Resultados}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{img/sentiment_dist_combined.png}
+  \caption{Distribución del sentimiento combinado (N=2\,360).}
+  \label{fig:sent_dist}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/sentiment_3metodos.png}
+    \caption{Comparación de los tres métodos.}
+    \label{fig:sent_3m}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/sentiment_acuerdo.png}
+    \caption{Matrices de acuerdo entre métodos.}
+    \label{fig:sent_acuerdo}
+  \end{minipage}
+\end{figure}
+
+El 62\,\% de los mensajes se clasifica como neutro, lo que es coherente con el
+predominio de consultas informativas sin carga emocional explícita.
+Los tres métodos muestran un alto grado de acuerdo (superior al 88\,\%), lo que
+valida la consistencia del enfoque.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{img/sentiment_temporal.png}
+  \caption{Evolución temporal del sentimiento combinado (media diaria). Las zonas verdes
+           indican períodos con score positivo; las rojas, períodos negativos.}
+  \label{fig:sent_temp}
+\end{figure}
+
+\subsection{Emociones NRC}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/emotion_radar.png}
+    \caption{Distribución global de las 8 emociones NRC.}
+    \label{fig:emo_radar}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/emotion_fuentes.png}
+    \caption{Emociones por fuente: lexicón, emojis, reacciones.}
+    \label{fig:emo_fuentes}
+  \end{minipage}
+\end{figure}
+
+%===============================================================
+\section{Modelado de tópicos (\texttt{topics.py})}
+%===============================================================
+
+\subsection{Preprocesamiento TF-IDF para tópicos}
+
+Para el modelado de tópicos se usa una vectorización TF-IDF más restrictiva que
+la del método coseno:
+
+\begin{itemize}[nosep]
+  \item \texttt{min\_df=3}: ignorar términos que aparecen en menos de 3 documentos.
+  \item \texttt{max\_df=0.85}: ignorar términos en más del 85\,\% de los documentos.
+  \item \texttt{ngram\_range=(1,2)}: incluir bigramas para capturar frases como
+        ``no aprobé'' o ``inscripción materia''.
+\end{itemize}
+
+\subsection{LDA — Latent Dirichlet Allocation}
+
+\subsubsection{Modelo generativo}
+
+LDA asume que cada documento $d$ se genera así:
+\begin{enumerate}[nosep]
+  \item Se muestrea una distribución de tópicos $\theta_d \sim \text{Dirichlet}(\alpha)$.
+  \item Para cada palabra $w_{dn}$ del documento:
+    \begin{enumerate}[nosep]
+      \item Se muestrea un tópico $z_{dn} \sim \text{Multinomial}(\theta_d)$.
+      \item Se muestrea la palabra $w_{dn} \sim \text{Multinomial}(\beta_{z_{dn}})$.
+    \end{enumerate}
+\end{enumerate}
+
+La inferencia invierte este proceso: dado el corpus observado, se estiman $\theta$ y $\beta$.
+
+\subsubsection{Parámetros}
+
+Se usan 5 tópicos ($K=5$), elegidos como compromiso entre interpretabilidad y perplexity
+evaluada para $K \in \{3, 4, 5, 6, 7, 8\}$.
+El método de aprendizaje es \texttt{online} (variacional batch parcial), con 20 iteraciones.
+
+\subsubsection{Resultados LDA}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{img/lda_topwords.png}
+  \caption{Top 8 palabras por tópico LDA (K=5).}
+  \label{fig:lda_words}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{img/topic_emotion_heatmap.png}
+  \caption{Distribución de emociones NRC por tópico LDA.
+           Cada celda muestra la proporción de mensajes del tópico con esa emoción dominante.}
+  \label{fig:lda_emo}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{img/topic_sentiment_mean.png}
+  \caption{Sentimiento medio y volumen de mensajes por tópico LDA.}
+  \label{fig:lda_sent}
+\end{figure}
+
+\subsection{K-Means}
+
+\subsubsection{Motivación}
+
+LDA produce asignaciones blandas (cada documento tiene una probabilidad sobre todos los
+tópicos).
+K-Means ofrece una alternativa con \textbf{asignaciones duras}: cada mensaje pertenece
+exclusivamente a un cluster.
+Esto facilita la interpretación directa y la comparación con el etiquetado de LDA.
+
+\subsubsection{Algoritmo}
+
+Se aplica K-Means sobre la misma matriz TF-IDF (K=5, \texttt{n\_init=10}).
+Las top palabras de cada cluster se obtienen de los centroides: para el cluster $k$,
+se ordenan las componentes del centroide $\mu_k$ y se toman las de mayor valor.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{img/kmeans_topwords.png}
+  \caption{Top 8 palabras por cluster K-Means (K=5).}
+  \label{fig:km_words}
+\end{figure}
+
+\subsection{Comparación LDA vs.\ K-Means}
+
+Ambos métodos identifican tópicos similares (consultas académicas, quejas sobre el sistema,
+mensajes de apoyo) pero con diferente granularidad.
+LDA es más robusto ante la superposición temática frecuente en conversaciones naturales;
+K-Means es más interpretable y computacionalmente más eficiente.
+
+%===============================================================
+\section{Cadenas de Markov (\texttt{markov.py})}
+%===============================================================
+
+\subsection{Definición del modelo}
+
+Se modela la secuencia temporal de sentimientos combinados como una
+\textbf{cadena de Markov de primer orden} con espacio de estados
+$\mathcal{S} = \{\text{positive}, \text{negative}, \text{neutral}\}$.
+
+Los mensajes se ordenan cronológicamente y se extrae la secuencia de estados:
+\[
+  X_1, X_2, \ldots, X_n \quad \text{con } X_t \in \mathcal{S}
+\]
+
+\subsection{Construcción de la matriz de transición}
+
+La probabilidad de transición $P_{ij}$ se estima por frecuencia relativa:
+
+\[
+  P_{ij} = \frac{C(i \to j)}{\sum_k C(i \to k)}
+\]
+
+donde $C(i \to j)$ cuenta las veces que el estado $i$ fue seguido por el estado $j$
+en la secuencia histórica.
+
+\begin{lstlisting}[caption={Construcción de la matriz de transición},label={lst:markov}]
+def build_transition_matrix(sequence):
+    counts = np.zeros((3, 3))
+    for a, b in zip(sequence[:-1], sequence[1:]):
+        counts[STATE_IDX[a], STATE_IDX[b]] += 1
+    row_sums = counts.sum(axis=1, keepdims=True)
+    row_sums[row_sums == 0] = 1
+    return counts / row_sums
+\end{lstlisting}
+
+La Figura~\ref{fig:markov_mat} muestra la matriz obtenida:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{img/markov_matrix.png}
+  \caption{Matriz de transición de la cadena de Markov.
+           Cada celda $P_{ij}$ es la probabilidad de pasar del estado $i$ al estado $j$.}
+  \label{fig:markov_mat}
+\end{figure}
+
+\subsection{Distribución estacionaria}
+
+La distribución estacionaria $\pi$ satisface $\pi P = \pi$ y representa el comportamiento
+a largo plazo de la cadena: el porcentaje de tiempo que el grupo pasa en cada estado
+emocional si el proceso continúa indefinidamente.
+
+Se calcula como el eigenvector izquierdo de $P^T$ con eigenvalor 1:
+
+\[
+  P^T \pi = \pi, \quad \sum_i \pi_i = 1, \quad \pi_i \geq 0
+\]
+
+\begin{lstlisting}[caption={Cálculo de la distribución estacionaria},label={lst:stat}]
+def stationary_distribution(P):
+    eigenvalues, eigenvectors = np.linalg.eig(P.T)
+    idx = np.argmin(np.abs(eigenvalues - 1.0))
+    pi  = np.abs(np.real(eigenvectors[:, idx]))
+    return pi / pi.sum()
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/markov_estacionaria.png}
+    \caption{Distribución estacionaria $\pi$.}
+    \label{fig:markov_stat}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img/markov_tiempos.png}
+    \caption{Tiempo medio de permanencia por estado.}
+    \label{fig:markov_res}
+  \end{minipage}
+\end{figure}
+
+\subsection{Tiempo medio de permanencia}
+
+El tiempo esperado de permanencia continua en el estado $i$ es:
+
+\[
+  t_i = \frac{1}{1 - P_{ii}}
+\]
+
+Los valores obtenidos son: positivo $\approx 1.56$ mensajes, negativo $\approx 1.26$,
+neutro $\approx 2.88$.
+El grupo permanece más tiempo consecutivo en el estado neutro, lo que confirma que
+las consultas informativas dominan el flujo.
+
+\subsection{Tiempo medio de primera pasada (MFPT)}
+
+El MFPT desde el estado negativo hacia cualquier estado no-negativo cuantifica
+\textbf{la velocidad de recuperación emocional del grupo}.
+Se calcula resolviendo el sistema lineal:
+
+\[
+  m_i = 1 + \sum_{j \notin A} P_{ij} m_j \quad \forall i \notin A
+\]
+
+donde $A = \{\text{positive}, \text{neutral}\}$ son los estados absorbentes.
+
+\begin{lstlisting}[caption={Tiempo de primera pasada como sistema lineal},label={lst:mfpt}]
+def mean_first_passage_time(P, from_state, to_states):
+    transient = [i for i in range(3) if i not in set(to_states)]
+    Q  = P[np.ix_(transient, transient)]
+    m  = np.linalg.solve(np.eye(len(transient)) - Q, np.ones(len(transient)))
+    return round(float(m[transient.index(from_state)]), 2)
+\end{lstlisting}
+
+El MFPT desde negativo es \textbf{1.26 mensajes}, lo que indica que el grupo
+se recupera del estado negativo en promedio en el siguiente mensaje.
+
+%===============================================================
+\section{Dashboard interactivo (\texttt{dashboard/app.py})}
+%===============================================================
+
+El dashboard Streamlit integra todas las visualizaciones en una interfaz interactiva
+navegable por sidebar.
+Consta de \textbf{7 páginas}:
+
+\begin{table}[H]
+  \centering
+  \caption{Páginas del dashboard y su contenido.}
+  \label{tab:dash}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Página} & \textbf{Contenido} \\
+    \midrule
+    Pipeline       & Conteo por etapa; transformación de mensaje seleccionado por ID \\
+    Sentimiento    & Distribución 3 métodos; evolución temporal; explorador de mensajes \\
+    Emociones      & Radar NRC; barras por fuente; heatmap emisores × emociones \\
+    Tópicos        & Top palabras LDA/KMeans; heatmap tópico × emoción \\
+    Markov         & Matriz de transición; distribución estacionaria; diagrama Sankey \\
+    Actualizar     & Re-ejecutar el pipeline completo (6 scripts secuenciales) \\
+    Gemini         & Clasificación con LLM y comparación con el pipeline \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Las visualizaciones usan \textbf{Plotly} (interactivo en el browser) con la paleta
+de color definida en el diccionario \texttt{C} del código.
+
+%===============================================================
+\section{Comparación con Gemini (\texttt{page\_gemini})}
+%===============================================================
+
+\subsection{Motivación}
+
+Los modelos de lenguaje grande modernos pueden realizar clasificación de sentimiento
+en modalidad \textbf{cero-disparo} (\textit{zero-shot}): sin entrenamiento previo sobre
+el dominio, clasifican el texto guiados únicamente por instrucciones en lenguaje natural.
+Comparar el pipeline léxico con Gemini permite estimar hasta qué punto la clasificación
+manual es consistente con un modelo de alto rendimiento.
+
+\subsection{Configuración de la llamada a la API}
+
+Se utiliza el modelo \textbf{Gemini 2.5 Flash Lite} (endpoint v1beta de la API
+de Google AI Studio) con el mecanismo de \textit{function calling}:
+en lugar de responder en texto libre, Gemini llama a la función \texttt{classify\_message}
+para cada mensaje, devolviendo campos estructurados.
+
+\begin{lstlisting}[caption={Schema de la herramienta classify\_message},label={lst:tool}]
+CLASSIFY_TOOL = {"function_declarations": [{
+    "name": "classify_message",
+    "parameters": {
+        "message_id":       {"type": "integer"},
+        "sentiment":        {"type": "string",
+                             "enum": ["positive","negative","neutral"]},
+        "dominant_emotion": {"type": "string", "enum": EMOTIONS},
+        "topic":            {"type": "string"},
+        "confidence":       {"type": "string",
+                             "enum": ["high","medium","low"]},
+        "reasoning":        {"type": "string"},
+    }
+}]}
+\end{lstlisting}
+
+El \texttt{SYSTEM\_PROMPT} describe el contexto boliviano universitario
+e instrucción de usar \texttt{classify\_message} para cada mensaje.
+
+\subsection{Muestra balanceada y retry con backoff}
+
+Se selecciona una muestra balanceada por sentimiento (igual proporción de positivos,
+negativos y neutros) para evitar sesgos en la comparación.
+Las llamadas a la API incluyen retry exponencial: si se recibe un código 429
+(rate limit), el sistema espera 30\,s, 60\,s, 120\,s, 240\,s antes de reintentar
+(hasta 7 intentos).
+
+\subsection{Resultados}
+
+Los resultados de Gemini se exportan a \texttt{data/results/gemini\_results.json}
+desde el dashboard.
+Si el archivo existe, el notebook genera la Figura~\ref{fig:gemini_conf}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.52\textwidth]{img/gemini_confusion.png}
+  \caption{Matriz de confusión entre el pipeline léxico y Gemini.
+           \textit{(Figura generada si gemini\_results.json está disponible.)}}
+  \label{fig:gemini_conf}
+\end{figure}
+
+La comparación evalúa: (a) acuerdo global (\%), (b) acuerdo por categoría,
+(c) correlación entre temas Gemini y tópicos LDA.
+
+%===============================================================
+\section{Resultados y discusión}
+%===============================================================
+
+\begin{table}[H]
+  \centering
+  \caption{Resumen de resultados del proyecto.}
+  \label{tab:resultados}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Métrica} & \textbf{Valor} & \textbf{Observación} \\
+    \midrule
+    Mensajes analizados            & 2\,360       & 83,8\,\% del total \\
+    Sentimiento dominante          & Neutro 62\,\%& Consultas sin carga emocional \\
+    Acuerdo lexicón vs.\ coseno    & 88\,\%+      & Alta consistencia \\
+    Tópicos identificados          & 5            & LDA y K-Means coinciden \\
+    Tiempo permanencia neutro      & 2.88 msgs   & Estado más estable \\
+    MFPT negativo $\to$ no-neg.    & 1.26 msgs   & Recuperación muy rápida \\
+    Vocabulario único              & 2\,812       & Tokens tras preprocesamiento \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Hallazgos principales}
+
+El sentimiento neutro dominante refleja que el grupo se usa principalmente como canal
+de consultas informativas (``¿alguien sabe el horario de...?'',
+``¿cuándo es el examen?'').
+Los episodios negativos se concentran en períodos de inscripciones y exámenes,
+y tienen una duración muy corta (MFPT 1.26).
+La emoción más frecuente es \textit{trust} (confianza), coherente con un grupo
+donde los estudiantes se piden ayuda mutuamente.
+
+\subsection{Limitaciones}
+
+\begin{itemize}
+  \item El lexicón cubre 175 palabras; mensajes con vocabulario fuera del lexicón
+        (tokens\_scored = 0) se clasifican como neutros por defecto.
+  \item El lenguaje coloquial boliviano (``jaja'', ``ae'', abreviaciones) no está
+        completamente cubierto.
+  \item La coseno TF-IDF depende del corpus completo; un corpus más grande mejoraría
+        la representación vectorial.
+\end{itemize}
+
+%===============================================================
+\section{Conclusiones}
+%===============================================================
+
+Se diseñó e implementó un pipeline completo de análisis de sentimiento para mensajes
+de Telegram en español, articulando ocho etapas desde la extracción con Telethon
+hasta la validación con Gemini 2.5 Flash Lite.
+
+Los resultados muestran que el enfoque léxico combinado con señales emoji y reacciones
+logra una clasificación consistente y eficiente, con más del 88\,\% de acuerdo entre
+los métodos.
+El modelo de Markov revela una dinámica emocional favorable: el grupo se recupera
+rápidamente de los estados negativos y tiende al equilibrio neutro-positivo.
+
+La comparación con Gemini ofrece una perspectiva de validación externa que complementa
+la evaluación interna del pipeline.
+El dashboard interactivo facilita la exploración de los resultados por parte de
+investigadores y docentes.
+
+Como trabajo futuro se propone: ampliar el lexicón con técnicas de expansión automática
+(word embeddings), incorporar modelos de lenguaje preentrenados en español
+(BETO, RoBERTa-es), y extender el análisis a otros grupos universitarios para
+comparaciones inter-institucionales.
+
+%===============================================================
+% REFERENCIAS
+%===============================================================
+\begin{thebibliography}{99}
+
+\bibitem{liu2012sentiment}
+B.~Liu.
+\textit{Sentiment Analysis and Opinion Mining}.
+Morgan \& Claypool Publishers, 2012.
+
+\bibitem{mohammad2013crowdsourcing}
+S.~M.~Mohammad y P.~D.~Turney.
+``Crowdsourcing a word-emotion association lexicon.''
+\textit{Computational Intelligence}, 29(3):436--465, 2013.
+
+\bibitem{rosenthal2019}
+S.~Rosenthal, N.~Farra y P.~Nakov.
+``SemEval-2017 Task 4: Sentiment Analysis in Twitter.''
+\textit{Proceedings of SemEval}, 2017.
+
+\bibitem{salton1988term}
+G.~Salton y C.~Buckley.
+``Term-weighting approaches in automatic text retrieval.''
+\textit{Information Processing \& Management}, 24(5):513--523, 1988.
+
+\bibitem{blei2003latent}
+D.~M.~Blei, A.~Y.~Ng y M.~I.~Jordan.
+``Latent Dirichlet Allocation.''
+\textit{Journal of Machine Learning Research}, 3:993--1022, 2003.
+
+\end{thebibliography}
+
+%===============================================================
+% ANEXO A: LEXICÓN COMPLETO
+%===============================================================
+\newpage
+\appendix
+\section{Lexicón de sentimiento completo}
+\label{app:lexicon}
+
+La tabla siguiente lista todas las entradas del lexicón con su score y emociones NRC.
+Los scores van de $-5$ (muy negativo) a $+5$ (muy positivo).
+
+\begin{longtable}{p{3.5cm}cp{7cm}}
+  \toprule
+  \textbf{Palabra} & \textbf{Score} & \textbf{Emociones NRC} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  excelente          &  4 & joy, positive, trust, anticipation \\
+  extraordinario     &  4 & joy, positive, trust, anticipation \\
+  fantástico         &  4 & joy, positive, trust, anticipation \\
+  maravilloso        &  4 & joy, positive, trust, anticipation \\
+  genial             &  3 & joy, positive, trust \\
+  increíble          &  3 & joy, positive, surprise \\
+  perfecto           &  3 & joy, positive, trust \\
+  feliz              &  3 & joy, positive, anticipation \\
+  bien               &  2 & positive, trust \\
+  bueno              &  2 & positive, trust \\
+  positivo           &  2 & positive, anticipation \\
+  ayuda              &  2 & trust, anticipation, positive \\
+  gracias            &  2 & joy, positive, trust \\
+  éxito              &  2 & joy, positive, anticipation \\
+  aprobado           &  3 & joy, positive, anticipation, trust \\
+  aprender           &  2 & anticipation, positive, trust \\
+  inscripción        &  1 & anticipation, positive \\
+  estudiar           &  1 & anticipation \\
+  entender           &  1 & anticipation, trust \\
+  preguntar          &  1 & anticipation \\
+  responder          &  1 & trust, anticipation \\
+  disponible         &  1 & positive, trust \\
+  seguro             &  2 & trust, positive \\
+  correcto           &  2 & trust, positive \\
+  ojalá              &  1 & anticipation, joy \\
+  esperar            &  1 & anticipation \\
+  malo               & -2 & negative, anger \\
+  terrible           & -4 & negative, anger, disgust \\
+  horrible           & -4 & negative, anger, disgust \\
+  pésimo             & -4 & negative, anger, disgust \\
+  fatal              & -4 & negative, sadness, anger \\
+  catástrofe         & -5 & negative, anger, fear, disgust \\
+  reprobado          & -4 & sadness, negative, anger \\
+  reprobar           & -4 & sadness, negative, anger \\
+  difícil            & -2 & negative, fear \\
+  imposible          & -3 & negative, anger, fear \\
+  problema           & -2 & negative, anger, fear \\
+  error              & -2 & negative, anger \\
+  fallo              & -2 & negative, anger, sadness \\
+  emergencia         & -2 & fear, negative, anticipation \\
+  urgente            & -1 & fear, anticipation, negative \\
+  triste             & -3 & sadness, negative \\
+  tristeza           & -3 & sadness, negative \\
+  enojado            & -3 & anger, negative \\
+  molesto            & -2 & anger, negative \\
+  frustrado          & -3 & anger, negative, sadness \\
+  desesperar         & -3 & anger, sadness, negative, fear \\
+  preocupar          & -2 & fear, anticipation, negative \\
+  miedo              & -3 & fear, negative \\
+  confuso            & -1 & negative, fear \\
+  complicado         & -2 & negative, fear \\
+  lento              & -1 & negative \\
+  cerrar             & -1 & negative, sadness \\
+  cancelar           & -2 & negative, sadness, anger \\
+  suspender          & -3 & negative, sadness \\
+  rechazar           & -3 & negative, anger, sadness \\
+  negar              & -2 & negative, anger \\
+  bloquear           & -2 & negative, anger \\
+  fallar             & -3 & negative, sadness, anger \\
+  perder             & -2 & negative, sadness \\
+  olvidar            & -1 & negative, sadness \\
+\end{longtable}
+
+%===============================================================
+% ANEXO B: PARÁMETROS DEL SISTEMA
+%===============================================================
+\section{Parámetros del sistema}
+\label{app:params}
+
+\begin{table}[H]
+  \centering
+  \caption{Parámetros configurables del pipeline con su valor y justificación.}
+  \label{tab:params}
+  \begin{tabularx}{\textwidth}{llXl}
+    \toprule
+    \textbf{Script} & \textbf{Parámetro} & \textbf{Justificación} & \textbf{Valor} \\
+    \midrule
+    preprocess.py & \texttt{NEG\_WINDOW}   & Cubre verbos y objetos tras negador          & 3 \\
+    preprocess.py & NEGATORS              & Negadores en español estándar                & 8 \\
+    sentiment.py  & umbral coseno         & Separa señal débil de neutral                & $\pm 0.01$ \\
+    sentiment.py  & \texttt{TfidfVectorizer min\_df} & Sin restricción en lexicón coseno & 1 \\
+    topics.py     & \texttt{min\_df}      & Eliminar hapax legomena                       & 3 \\
+    topics.py     & \texttt{max\_df}      & Eliminar palabras demasiado comunes           & 0.85 \\
+    topics.py     & ngram                 & Captura frases de 2 palabras                 & (1,2) \\
+    topics.py     & $K$ (tópicos)         & Equilibrio entre granularidad y coherencia   & 5 \\
+    topics.py     & LDA max\_iter         & Convergencia suficiente con online learning  & 20 \\
+    topics.py     & KMeans n\_init        & Múltiples inicializaciones para robustez     & 10 \\
+    markov.py     & Estados               & Coinciden con clases de sentimiento          & 3 \\
+    page\_gemini  & max\_retries          & Suficiente para absorber picos de rate limit & 7 \\
+    page\_gemini  & delay inicial         & Tiempo mínimo libre-tier Gemini (RPM)        & 30\,s \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

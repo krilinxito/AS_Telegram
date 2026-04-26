@@ -1,0 +1,17 @@
+name: as-sentiment
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - scikit-learn
+  - nltk
+  - matplotlib
+  - plotly
+  - streamlit
+  - python-dotenv
+  - pip
+  - pip:
+    - telethon

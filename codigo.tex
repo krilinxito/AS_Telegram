@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+%\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{margin=2cm}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{lmodern}
+
+% Colores para el código
+\definecolor{codebg}{rgb}{0.97,0.97,0.97}
+\definecolor{codeframe}{rgb}{0.80,0.80,0.80}
+\definecolor{keyword}{rgb}{0.13,0.29,0.53}
+\definecolor{string}{rgb}{0.31,0.60,0.02}
+\definecolor{comment}{rgb}{0.45,0.28,0.01}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  keywordstyle=\color{keyword}\bfseries,
+  stringstyle=\color{string},
+  commentstyle=\color{comment}\itshape,
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  numbersep=8pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b,
+  extendedchars=true,
+  inputencoding=utf8,
+  literate={*}{*}1,
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  pdftitle={Codigo fuente - Analisis de Sentimiento Telegram},
+}
+
+\title{\textbf{C\'odigo Fuente}\\[0.4em]
+  \large An\'alisis de Sentimiento --- Grupo Telegram}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+% -----------------------------------------------------------------------
+\section{\texttt{scripts/find\_group.py}}
+\lstinputlisting[caption={find\_group.py}]{_tex_src/scripts/find_group.py}
+\newpage
+
+% -----------------------------------------------------------------------
+\section{\texttt{scripts/fetch.py}}
+\lstinputlisting[caption={fetch.py}]{_tex_src/scripts/fetch.py}
+\newpage
+
+% -----------------------------------------------------------------------
+\section{\texttt{scripts/filter.py}}
+\lstinputlisting[caption={filter.py}]{_tex_src/scripts/filter.py}
+\newpage
+
+% -----------------------------------------------------------------------
+\section{\texttt{scripts/preprocess.py}}
+\lstinputlisting[caption={preprocess.py}]{_tex_src/scripts/preprocess.py}
+\newpage
+
+% -----------------------------------------------------------------------
+\section{\texttt{scripts/build\_lexicon.py}}
+\lstinputlisting[caption={build\_lexicon.py}]{_tex_src/scripts/build_lexicon.py}
+\newpage
+
+% -----------------------------------------------------------------------
+\section{\texttt{scripts/sentiment.py}}
+\lstinputlisting[caption={sentiment.py}]{_tex_src/scripts/sentiment.py}
+\newpage
+
+% -----------------------------------------------------------------------
+\section{\texttt{scripts/markov.py}}
+\lstinputlisting[caption={markov.py}]{_tex_src/scripts/markov.py}
+\newpage
+
+% -----------------------------------------------------------------------
+\section{\texttt{scripts/topics.py}}
+\lstinputlisting[caption={topics.py}]{_tex_src/scripts/topics.py}
+\newpage
+
+% -----------------------------------------------------------------------
+\section{\texttt{dashboard/app.py}}
+\lstinputlisting[caption={dashboard/app.py}]{_tex_src/dashboard/app.py}
+
+\end{document}

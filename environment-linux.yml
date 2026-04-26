@@ -1,0 +1,19 @@
+name: as-sentiment
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - scikit-learn
+  - nltk
+  - matplotlib
+  - plotly
+  - streamlit
+  - python-dotenv
+  - pip
+  - pip:
+    - telethon
+    - spacy
+    - https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl
